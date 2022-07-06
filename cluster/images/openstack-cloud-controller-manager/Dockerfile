@@ -25,7 +25,8 @@ LABEL name="openstack-cloud-controller-manager" \
       architecture=$ARCH \
       distribution-scope="public" \
       summary="OpenStack cloud controller manager" \
-      help="none"
+      help="none" \
+      source_repository=https://github.com/sapcc/cloud-provider-openstack
 
 ADD rootfs.tar /
 
