@@ -30,6 +30,7 @@ type Interface interface {
 	CreateShare(opts shares.CreateOptsBuilder) (*shares.Share, error)
 	DeleteShare(shareID string) error
 	ExtendShare(shareID string, opts shares.ExtendOptsBuilder) error
+	ResetStatus(shareID string, opts shares.ResetStatusOptsBuilder) error
 
 	GetExportLocations(shareID string) ([]shares.ExportLocation, error)
 
