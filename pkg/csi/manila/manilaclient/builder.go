@@ -38,7 +38,7 @@ func (cb *ClientBuilder) New(o *client.AuthOpts) (Interface, error) {
 }
 
 const (
-	minimumManilaVersion = "2.37"
+	minimumManilaVersion = "2.7"
 )
 
 var (

@@ -122,6 +122,23 @@ func tryDeleteShare(share *shares.Share, manilaClient manilaclient.Interface) {
 	}
 }
 
+func resetShareStatus(share *shares.Share, fromStatus, toStatus string, manilaClient manilaclient.Interface) error {
+	if share == nil {
+		return nil
+	}
+
+	if fromStatus == "" || share.Status == fromStatus {
+		resetStatusOpts := &shares.ResetStatusOpts{
+			Status: toStatus,
+		}
+		if err := manilaClient.ResetStatus(share.ID, resetStatusOpts); err != nil {
+			return err
+		}
+	}
+
+	return nil
+}
+
 func extendShare(shareID string, newSizeInGiB int, manilaClient manilaclient.Interface) (*shares.Share, error) {
 	opts := shares.ExtendOpts{
 		NewSize: newSizeInGiB,

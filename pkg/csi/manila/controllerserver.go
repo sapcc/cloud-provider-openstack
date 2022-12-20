@@ -201,8 +201,33 @@ func (cs *controllerServer) DeleteVolume(ctx context.Context, req *csi.DeleteVol
 		return nil, status.Errorf(codes.Unauthenticated, "failed to create Manila v2 client: %v", err)
 	}
 
+	share, err := manilaClient.GetShareByID(req.GetVolumeId())
+	if err != nil {
+		if clouderrors.IsNotFound(err) {
+			klog.V(4).Infof("volume %s not found, assuming it to be already deleted", req.GetVolumeId())
+			return &csi.DeleteVolumeResponse{}, nil
+		}
+
+		return nil, status.Errorf(codes.Internal, "failed to retrieve volume %s: %v", req.GetVolumeId(), err)
+	}
+
+	// If share is in State shareErrorDeleting a previous delete request failed, reset state to try again
+	if err := resetShareStatus(share, shareErrorDeleting, shareAvailable, manilaClient); err != nil {
+		return nil, status.Errorf(codes.Internal, "failed to reset state of volume %s: %v", req.GetVolumeId(), err)
+	}
+
 	if err := deleteShare(req.GetVolumeId(), manilaClient); err != nil {
 		return nil, status.Errorf(codes.Internal, "failed to delete volume %s: %v", req.GetVolumeId(), err)
+	}
+
+	// Wait for share to be deleted --> successOnNotFound
+	_, manilaErrCode, err := waitForShareStatus(share.ID, []string{shareDeleting}, "", true, manilaClient)
+	if err != nil {
+		if err == wait.ErrWaitTimeout {
+			return nil, status.Errorf(codes.DeadlineExceeded, "deadline exceeded while waiting for volume %s to be deleted", share.Name)
+		}
+
+		return nil, status.Errorf(manilaErrCode.toRPCErrorCode(), "failed to delete volume %s: %v", share.Name, err)
 	}
 
 	return &csi.DeleteVolumeResponse{}, nil

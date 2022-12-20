@@ -56,6 +56,10 @@ func (c Client) ExtendShare(shareID string, opts shares.ExtendOptsBuilder) error
 	return shares.Extend(c.c, shareID, opts).ExtractErr()
 }
 
+func (c Client) ResetStatus(shareID string, opts shares.ResetStatusOptsBuilder) error {
+	return shares.ResetStatus(c.c, shareID, opts).ExtractErr()
+}
+
 func (c Client) GetExportLocations(shareID string) ([]shares.ExportLocation, error) {
 	return shares.ListExportLocations(c.c, shareID).Extract()
 }
